@@ -108,6 +108,12 @@ aws lambda update-function-code \
 # Cleanup
 rm -f "$PROJECT_ROOT/deployment.zip"
 
+# Clean up dist folder
+if [[ -d "$PROJECT_ROOT/api/dist" ]]; then
+    rm -rf "$PROJECT_ROOT/api/dist"
+    log_info "Removed dist directory"
+fi
+
 log_success "API deployed successfully!"
 log_info "Function: $FUNCTION_NAME"
 log_info "Region: $REGION"

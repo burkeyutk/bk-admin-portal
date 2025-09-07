@@ -35,7 +35,7 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // API routes
-app.get('/api/status', (req: Request, res: Response) => {
+app.get('/status', (req: Request, res: Response) => {
   res.json({
     message: 'API is running',
     version: '1.0.0',
@@ -44,10 +44,10 @@ app.get('/api/status', (req: Request, res: Response) => {
 });
 
 // Route modules
-app.use('/api/panelists', panelistsRoutes);
-app.use('/api/projects', projectsRoutes);
-app.use('/api/reports', reportsRoutes);
-app.use('/api/auth', authRoutes);
+app.use('/panelists', panelistsRoutes);
+app.use('/projects', projectsRoutes);
+app.use('/reports', reportsRoutes);
+app.use('/auth', authRoutes);
 
 // Error handling middleware
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {

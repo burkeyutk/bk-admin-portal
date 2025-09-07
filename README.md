@@ -1,86 +1,97 @@
-# Welcome to React Router!
+# BK Admin Portal
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A modern, full-stack React application with Express.js API designed for AWS Lambda deployment.
 
-## Features
+## 🚀 Quick Start
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
+### Prerequisites
+- Node.js 20.x
+- AWS CLI configured
+- Git repository cloned
 
 ### Installation
-
-Install the dependencies:
-
 ```bash
 npm install
 ```
 
 ### Development
-
-Start the development server with HMR:
-
 ```bash
 npm run dev
 ```
 
 Your application will be available at `http://localhost:5173`.
 
-## Building for Production
+## 📚 Documentation
 
-Create a production build:
+All project documentation is organized in the `docs/` directory:
 
+- **[Project Overview](docs/README.md)** - Complete project documentation
+- **[Deployment Guide](docs/DEPLOYMENT_QUICK_REFERENCE.md)** - Quick deployment reference and troubleshooting
+- **[Environment Variables](docs/ENVIRONMENT_VARIABLES.md)** - Environment configuration guide
+- **[API Documentation](docs/API_README.md)** - Express.js API endpoints and usage
+
+## 🏗️ Project Structure
+
+```
+bk-admin-portal/
+├── app/                    # React Router frontend
+├── api/                    # Express.js API
+├── docs/                   # Project documentation
+├── scripts/                # Deployment and utility scripts
+├── cloudformation/         # AWS infrastructure templates
+└── .github/workflows/      # CI/CD pipeline
+```
+
+## 🚀 Deployment
+
+### Quick Deploy
 ```bash
-npm run build
+# Development
+./scripts/deploy.sh
+
+# Production
+./scripts/deploy.sh -e prod
 ```
 
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
+### Individual Components
 ```bash
-docker build -t my-app .
+# Infrastructure only
+./scripts/deploy.sh --infrastructure-only
 
-# Run the container
-docker run -p 3000:3000 my-app
+# Frontend only
+./scripts/deploy.sh --frontend-only
+
+# API only
+./scripts/deploy.sh --api-only
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+For detailed deployment instructions, see [Deployment Guide](docs/DEPLOYMENT_QUICK_REFERENCE.md).
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+## 🔧 Environment Configuration
 
-### DIY Deployment
+Environment variables are managed through `.env` files. See [Environment Variables Guide](docs/ENVIRONMENT_VARIABLES.md) for detailed configuration.
 
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
+## 🛠️ Development
 
-Make sure to deploy the output of `npm run build`
+### Frontend (React Router)
+- Server-side rendering
+- Hot Module Replacement (HMR)
+- TypeScript support
+- TailwindCSS styling
 
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── index.js
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
+### Backend (Express.js API)
+- AWS Lambda compatible
+- TypeScript support
+- RESTful API endpoints
+- Security middleware
 
-## Styling
+## 📞 Support
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+- Check [Deployment Guide](docs/DEPLOYMENT_QUICK_REFERENCE.md) for troubleshooting
+- Review [Environment Variables Guide](docs/ENVIRONMENT_VARIABLES.md) for configuration
+- Consult [API Documentation](docs/API_README.md) for endpoint details
+- Create GitHub issue for bugs or questions
 
 ---
 
-Built with ❤️ using React Router.
+Built with ❤️ using React Router and Express.js.

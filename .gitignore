@@ -8,3 +8,16 @@
 
 .idea/
 .vscode/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# AWS deployment artifacts
+api-deployment.zip
+deployment.zip
+lambda-package/
+
+build/
+dist/

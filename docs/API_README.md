@@ -14,7 +14,7 @@ api/
 │   └── authentication.ts   # Authentication API routes
 ├── package.json             # API-specific dependencies
 ├── tsconfig.json            # TypeScript configuration
-└── README.md                # This file
+└── docs/API_README.md       # This file
 ```
 
 ## Features

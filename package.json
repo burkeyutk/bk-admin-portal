@@ -3,12 +3,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "react-router build",
-    "dev": "cross-env NODE_ENV=development node index.js",
-    "start": "node index.js",
-    "typecheck": "react-router typegen && tsc -b",
-    "deploy:frontend": "bash scripts/deploy_frontend.sh",
-    "deploy:api": "bash scripts/deploy_api.sh"
+    "frontend:build": "react-router build",
+    "frontend:dev": "cross-env NODE_ENV=development node index.js",
+    "frontend:start": "node index.js",
+    "api:build": "tsc",
+    "api:dev": "tsc --watch",
+    "api:start": "node dist/app.js",
+    "api:clean": "rm -rf dist",
+    "deploy": "bash scripts/deploy.sh",
+    "deploy:infrastructure": "bash scripts/deploy_infrastructure.sh",
+    "deploy:frontend": "bash scripts/deploy_frontend_cf.sh",
+    "deploy:api": "bash scripts/deploy_api_cf.sh",
+    "deploy:frontend:legacy": "bash scripts/deploy_frontend.sh",
+    "deploy:api:legacy": "bash scripts/deploy_api.sh",
+    "typecheck": "react-router typegen && tsc -b"
   },
   "dependencies": {
     "@codegenie/serverless-express": "^4.17.0",

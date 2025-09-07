@@ -32,7 +32,7 @@ CLOUDFRONT_DISTRIBUTION_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3GINB13MVXUT5}"
 
 # Build commands/paths
 # RR build should output both client & server bundles under ./build/
-BUILD_CMD="${BUILD_CMD:-npm run build}"
+BUILD_CMD="${BUILD_CMD:-npm run frontend:build}"
 SERVER_ENTRY_REL="${SERVER_ENTRY_REL:-./build/server/index.js}"  # what the Lambda handler will import
 SERVER_RUNTIME_FILE="${SERVER_RUNTIME_FILE:-index.js}"           # Lambda entry (e.g., wrapper that imports build/server)
 
@@ -188,6 +188,12 @@ fi
 ############################################
 echo "🧹 Cleaning up deployment artifacts…"
 rm -rf "$PROJECT_ROOT/dist_lambda" "$PROJECT_ROOT/dist_zip"
+
+# Clean up build folder
+if [[ -d "$PROJECT_ROOT/build" ]]; then
+    rm -rf "$PROJECT_ROOT/build"
+    echo "   Removed build directory"
+fi
 
 echo "✅ Deployment complete."
 echo "   Lambda: $LAMBDA_FUNCTION_NAME"
