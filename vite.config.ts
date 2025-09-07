@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig(({ isSsrBuild }) => ({
+    base: process.env.ASSET_BASE_URL || "/",
   build: {
     rollupOptions: isSsrBuild
       ? {
