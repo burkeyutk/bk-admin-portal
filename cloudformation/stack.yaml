@@ -159,21 +159,28 @@ Resources:
             };
           };
 
-  # API Gateway
-  ApiGatewayRestApi:
+  # Frontend API Gateway (for SSR)
+  FrontendApiGateway:
     Type: AWS::ApiGateway::RestApi
     Properties:
-      Name: !Sub '${Environment}-bk-admin-api'
-      Description: 'BK Admin Portal API Gateway'
+      Name: !Sub '${Environment}-bk-admin-frontend'
+      Description: 'BK Admin Portal Frontend API Gateway (SSR)'
       EndpointConfiguration:
         Types: [REGIONAL]
 
-  # Root resource for frontend Lambda
-  ApiGatewayRootMethod:
+  # Frontend API Gateway - Catch-all proxy resource
+  FrontendApiGatewayProxyResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref FrontendApiGateway
+      ParentId: !GetAtt FrontendApiGateway.RootResourceId
+      PathPart: '{proxy+}'
+
+  FrontendApiGatewayProxyMethod:
     Type: AWS::ApiGateway::Method
     Properties:
-      RestApiId: !Ref ApiGatewayRestApi
-      ResourceId: !GetAtt ApiGatewayRestApi.RootResourceId
+      RestApiId: !Ref FrontendApiGateway
+      ResourceId: !Ref FrontendApiGatewayProxyResource
       HttpMethod: ANY
       AuthorizationType: NONE
       Integration:
@@ -181,54 +188,77 @@ Resources:
         IntegrationHttpMethod: POST
         Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FrontendLambdaFunction.Arn}/invocations'
 
-  # API resource for API Lambda
-  ApiGatewayApiResource:
-    Type: AWS::ApiGateway::Resource
-    Properties:
-      RestApiId: !Ref ApiGatewayRestApi
-      ParentId: !GetAtt ApiGatewayRestApi.RootResourceId
-      PathPart: api
-
-  ApiGatewayApiMethod:
+  # Frontend API Gateway - Root resource
+  FrontendApiGatewayRootMethod:
     Type: AWS::ApiGateway::Method
     Properties:
-      RestApiId: !Ref ApiGatewayRestApi
-      ResourceId: !Ref ApiGatewayApiResource
+      RestApiId: !Ref FrontendApiGateway
+      ResourceId: !GetAtt FrontendApiGateway.RootResourceId
       HttpMethod: ANY
       AuthorizationType: NONE
       Integration:
         Type: AWS_PROXY
         IntegrationHttpMethod: POST
-        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ApiLambdaFunction.Arn}/invocations'
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${FrontendLambdaFunction.Arn}/invocations'
 
-  # Proxy resource for API Lambda
-  ApiGatewayProxyResource:
-    Type: AWS::ApiGateway::Resource
-    Properties:
-      RestApiId: !Ref ApiGatewayRestApi
-      ParentId: !Ref ApiGatewayApiResource
-      PathPart: '{proxy+}'
-
-  ApiGatewayProxyMethod:
-    Type: AWS::ApiGateway::Method
-    Properties:
-      RestApiId: !Ref ApiGatewayRestApi
-      ResourceId: !Ref ApiGatewayProxyResource
-      HttpMethod: ANY
-      AuthorizationType: NONE
-      Integration:
-        Type: AWS_PROXY
-        IntegrationHttpMethod: POST
-        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ApiLambdaFunction.Arn}/invocations'
-
-  ApiGatewayDeployment:
+  FrontendApiGatewayDeployment:
     Type: AWS::ApiGateway::Deployment
     DependsOn: 
-      - ApiGatewayRootMethod
-      - ApiGatewayApiMethod
-      - ApiGatewayProxyMethod
+      - FrontendApiGatewayRootMethod
+      - FrontendApiGatewayProxyMethod
     Properties:
-      RestApiId: !Ref ApiGatewayRestApi
+      RestApiId: !Ref FrontendApiGateway
+      StageName: !Ref Environment
+
+  # Backend API Gateway (for API)
+  BackendApiGateway:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub '${Environment}-bk-admin-backend'
+      Description: 'BK Admin Portal Backend API Gateway'
+      EndpointConfiguration:
+        Types: [REGIONAL]
+
+  # Backend API Gateway - Catch-all proxy resource
+  BackendApiGatewayProxyResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref BackendApiGateway
+      ParentId: !GetAtt BackendApiGateway.RootResourceId
+      PathPart: '{proxy+}'
+
+  BackendApiGatewayProxyMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BackendApiGateway
+      ResourceId: !Ref BackendApiGatewayProxyResource
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ApiLambdaFunction.Arn}/invocations'
+
+  # Backend API Gateway - Root resource
+  BackendApiGatewayRootMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref BackendApiGateway
+      ResourceId: !GetAtt BackendApiGateway.RootResourceId
+      HttpMethod: ANY
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ApiLambdaFunction.Arn}/invocations'
+
+  BackendApiGatewayDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: 
+      - BackendApiGatewayRootMethod
+      - BackendApiGatewayProxyMethod
+    Properties:
+      RestApiId: !Ref BackendApiGateway
       StageName: !Ref Environment
 
   # Lambda Permissions
@@ -238,7 +268,7 @@ Resources:
       FunctionName: !Ref FrontendLambdaFunction
       Action: lambda:InvokeFunction
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/*/*'
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${FrontendApiGateway}/*/*'
 
   ApiLambdaPermission:
     Type: AWS::Lambda::Permission
@@ -246,7 +276,7 @@ Resources:
       FunctionName: !Ref ApiLambdaFunction
       Action: lambda:InvokeFunction
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/*/*'
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${BackendApiGateway}/*/*'
 
   # CloudFront Distribution
   CloudFrontDistribution:
@@ -259,8 +289,15 @@ Resources:
             DomainName: !GetAtt StaticAssetsBucket.RegionalDomainName
             S3OriginConfig:
               OriginAccessIdentity: !Sub 'origin-access-identity/cloudfront/${CloudFrontOriginAccessIdentity}'
-          - Id: ApiGatewayOrigin
-            DomainName: !Sub '${ApiGatewayRestApi}.execute-api.${AWS::Region}.amazonaws.com'
+          - Id: FrontendApiGatewayOrigin
+            DomainName: !Sub '${FrontendApiGateway}.execute-api.${AWS::Region}.amazonaws.com'
+            OriginPath: !Sub '/${Environment}'
+            CustomOriginConfig:
+              HTTPPort: 443
+              HTTPSPort: 443
+              OriginProtocolPolicy: https-only
+          - Id: BackendApiGatewayOrigin
+            DomainName: !Sub '${BackendApiGateway}.execute-api.${AWS::Region}.amazonaws.com'
             OriginPath: !Sub '/${Environment}'
             CustomOriginConfig:
               HTTPPort: 443
@@ -269,7 +306,7 @@ Resources:
         Enabled: true
         Comment: !Sub '${Environment} BK Admin Portal Distribution'
         DefaultCacheBehavior:
-          TargetOriginId: ApiGatewayOrigin
+          TargetOriginId: FrontendApiGatewayOrigin
           ViewerProtocolPolicy: redirect-to-https
           AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
           CachedMethods: [GET, HEAD]
@@ -286,7 +323,7 @@ Resources:
           MinTTL: 0
         CacheBehaviors:
           - PathPattern: '/api/*'
-            TargetOriginId: ApiGatewayOrigin
+            TargetOriginId: BackendApiGatewayOrigin
             ViewerProtocolPolicy: redirect-to-https
             AllowedMethods: [DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT]
             CachedMethods: [GET, HEAD]
@@ -350,7 +387,7 @@ Resources:
             Resource: !Sub 'arn:aws:s3:::${StaticAssetsBucket}/*'
 
   # Lambda Permissions for CloudFront
-  FrontendLambdaPermission:
+  FrontendLambdaCloudFrontPermission:
     Type: AWS::Lambda::Permission
     Properties:
       FunctionName: !Ref FrontendLambdaFunction
@@ -383,11 +420,17 @@ Outputs:
     Export:
       Name: !Sub '${Environment}-ApiLambdaFunction'
 
-  ApiGatewayUrl:
-    Description: 'API Gateway URL'
-    Value: !Sub 'https://${ApiGatewayRestApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
+  FrontendApiGatewayUrl:
+    Description: 'Frontend API Gateway URL'
+    Value: !Sub 'https://${FrontendApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
     Export:
-      Name: !Sub '${Environment}-ApiGatewayUrl'
+      Name: !Sub '${Environment}-FrontendApiGatewayUrl'
+
+  BackendApiGatewayUrl:
+    Description: 'Backend API Gateway URL'
+    Value: !Sub 'https://${BackendApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
+    Export:
+      Name: !Sub '${Environment}-BackendApiGatewayUrl'
 
   CloudFrontDistributionId:
     Description: 'CloudFront Distribution ID'

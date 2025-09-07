@@ -44,7 +44,7 @@ DOMAIN_NAME=admin.example.com CERTIFICATE_ARN=arn:aws:acm:... ./scripts/deploy.s
 | `DOMAIN_NAME` | Custom domain name (optional) | - |
 | `CERTIFICATE_ARN` | ACM certificate ARN (required if domain) | - |
 
-**Note:** This project uses a branch-based environment strategy. Each branch (dev/staging/prod) contains its own `.env` file with environment-specific configuration.
+**Note:** This project uses a CloudFormation-only deployment strategy. All deployment configuration comes from CloudFormation stack outputs. Local `.env` files are only used for development.
 
 ## 📁 File Structure
 
@@ -58,8 +58,8 @@ bk-admin-portal/
 │   ├── deploy_infrastructure.sh # Infrastructure deployment
 │   ├── deploy_frontend_cf.sh   # Frontend deployment
 │   ├── deploy_api_cf.sh        # API deployment
-│   ├── deploy_frontend.sh      # Legacy frontend script
-│   └── deploy_api.sh           # Legacy API script
+│   ├── load_env.sh             # Environment loader
+│   └── demo_cf_only.sh         # CloudFormation demo
 ├── .github/workflows/
 │   └── deploy.yml              # GitHub Actions workflow
 └── docs/DEPLOYMENT_QUICK_REFERENCE.md  # This file

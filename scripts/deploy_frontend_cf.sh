@@ -2,6 +2,7 @@
 
 # Updated Frontend Deployment Script for BK Admin Portal
 # This script deploys the frontend using CloudFormation-managed resources
+# All configuration comes from CloudFormation stack outputs
 
 set -euo pipefail
 
@@ -14,15 +15,15 @@ cd "$PROJECT_ROOT"
 
 echo "📁 Running from project root: $PROJECT_ROOT"
 
+# Set environment from command line or default
+ENVIRONMENT="${1:-dev}"
+
 ############################################
 # CONFIGURATION
 ############################################
 # AWS Configuration
 AWS_REGION="${AWS_REGION:-us-east-1}"
 AWS_PROFILE="${AWS_PROFILE:-default}"
-
-# Environment
-ENVIRONMENT="${ENVIRONMENT:-dev}"
 
 # Get stack outputs
 STACK_NAME="bk-admin-portal-${ENVIRONMENT}"

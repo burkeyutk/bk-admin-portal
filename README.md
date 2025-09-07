@@ -69,7 +69,7 @@ For detailed deployment instructions, see [Deployment Guide](docs/DEPLOYMENT_QUI
 
 ## 🔧 Environment Configuration
 
-Environment variables are managed through `.env` files. See [Environment Variables Guide](docs/ENVIRONMENT_VARIABLES.md) for detailed configuration.
+This project uses a **CloudFormation-only deployment strategy**. All deployment configuration comes from CloudFormation stack outputs. Local `.env` files are only used for development. See [Environment Variables Guide](docs/ENVIRONMENT_VARIABLES.md) for detailed configuration.
 
 ## 🛠️ Development
 

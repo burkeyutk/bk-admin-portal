@@ -2,6 +2,7 @@
 
 # CloudFormation Stack Deployment Script for BK Admin Portal
 # This script deploys the complete infrastructure stack
+# All configuration comes from CloudFormation parameters
 
 set -euo pipefail
 
@@ -14,6 +15,9 @@ cd "$PROJECT_ROOT"
 
 echo "📁 Running from project root: $PROJECT_ROOT"
 
+# Set environment from command line or default
+ENVIRONMENT="${1:-dev}"
+
 ############################################
 # CONFIGURATION
 ############################################
@@ -22,12 +26,11 @@ AWS_REGION="${AWS_REGION:-us-east-1}"
 AWS_PROFILE="${AWS_PROFILE:-default}"
 
 # Stack Configuration
-ENVIRONMENT="${ENVIRONMENT:-dev}"
-STACK_NAME="${STACK_NAME:-bk-admin-portal-${ENVIRONMENT}}"
-TEMPLATE_FILE="${TEMPLATE_FILE:-cloudformation/stack.yaml}"
+STACK_NAME="bk-admin-portal-${ENVIRONMENT}"
+TEMPLATE_FILE="cloudformation/stack.yaml"
 CAPABILITIES="CAPABILITY_NAMED_IAM"
 
-# Optional Parameters
+# Optional Parameters (can be set via environment variables)
 DOMAIN_NAME="${DOMAIN_NAME:-}"
 CERTIFICATE_ARN="${CERTIFICATE_ARN:-}"
 

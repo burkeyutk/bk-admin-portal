@@ -2,6 +2,7 @@
 
 # Complete Deployment Script for BK Admin Portal
 # This script orchestrates the entire deployment process
+# All configuration comes from CloudFormation stack outputs
 
 set -euo pipefail
 
@@ -14,15 +15,15 @@ cd "$PROJECT_ROOT"
 
 echo "📁 Running from project root: $PROJECT_ROOT"
 
-# Load environment variables
-source "$SCRIPT_DIR/load_env.sh" "${ENVIRONMENT:-dev}"
+# Set environment from command line or default
+ENVIRONMENT="${1:-dev}"
 
-# Deployment options
+# Deployment options (can be set via environment variables)
 DEPLOY_INFRASTRUCTURE="${DEPLOY_INFRASTRUCTURE:-true}"
 DEPLOY_FRONTEND="${DEPLOY_FRONTEND:-true}"
 DEPLOY_API="${DEPLOY_API:-true}"
 
-# Optional parameters
+# Optional parameters (can be set via environment variables)
 DOMAIN_NAME="${DOMAIN_NAME:-}"
 CERTIFICATE_ARN="${CERTIFICATE_ARN:-}"
 

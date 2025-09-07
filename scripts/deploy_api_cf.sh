@@ -2,6 +2,7 @@
 
 # Updated API Deployment Script for BK Admin Portal
 # This script deploys the API using CloudFormation-managed resources
+# All configuration comes from CloudFormation stack outputs
 
 set -euo pipefail
 
@@ -14,15 +15,15 @@ cd "$PROJECT_ROOT"
 
 echo "📁 Running from project root: $PROJECT_ROOT"
 
+# Set environment from command line or default
+ENVIRONMENT="${1:-dev}"
+
 ############################################
 # CONFIGURATION
 ############################################
 # AWS Configuration
 AWS_REGION="${AWS_REGION:-us-east-1}"
 AWS_PROFILE="${AWS_PROFILE:-default}"
-
-# Environment
-ENVIRONMENT="${ENVIRONMENT:-dev}"
 
 # Get stack outputs
 STACK_NAME="bk-admin-portal-${ENVIRONMENT}"
@@ -91,7 +92,7 @@ get_resource_names() {
     
     LAMBDA_CODE_BUCKET=$(get_stack_output "LambdaCodeBucketName")
     LAMBDA_FUNCTION_NAME=$(get_stack_output "ApiLambdaFunctionName")
-    API_GATEWAY_URL=$(get_stack_output "ApiGatewayUrl")
+    API_GATEWAY_URL=$(get_stack_output "BackendApiGatewayUrl")
     
     if [[ -z "$LAMBDA_CODE_BUCKET" || -z "$LAMBDA_FUNCTION_NAME" || -z "$API_GATEWAY_URL" ]]; then
         log_error "Failed to get required resource names from CloudFormation stack"

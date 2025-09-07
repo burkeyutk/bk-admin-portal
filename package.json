@@ -14,8 +14,6 @@
     "deploy:infrastructure": "bash scripts/deploy_infrastructure.sh",
     "deploy:frontend": "bash scripts/deploy_frontend_cf.sh",
     "deploy:api": "bash scripts/deploy_api_cf.sh",
-    "deploy:frontend:legacy": "bash scripts/deploy_frontend.sh",
-    "deploy:api:legacy": "bash scripts/deploy_api.sh",
     "typecheck": "react-router typegen && tsc -b"
   },
   "dependencies": {
