@@ -26,10 +26,10 @@ async function createApp() {
     });
     app.use(viteDevServer.middlewares);
 
-    // In dev, use app.ts via Vite SSR
+    // In dev, use index.ts via Vite SSR
     app.use(async (req, res, next) => {
       try {
-        const source = await viteDevServer.ssrLoadModule("./server/app.ts");
+        const source = await viteDevServer.ssrLoadModule("./server/index.ts");
         return await source.app(req, res, next);
       } catch (error) {
         if (error instanceof Error) {

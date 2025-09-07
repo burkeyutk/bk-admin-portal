@@ -34,7 +34,7 @@ CLOUDFRONT_DISTRIBUTION_ID="${CLOUDFRONT_DISTRIBUTION_ID:-E3GINB13MVXUT5}"
 # RR build should output both client & server bundles under ./build/
 BUILD_CMD="${BUILD_CMD:-npm run build}"
 SERVER_ENTRY_REL="${SERVER_ENTRY_REL:-./build/server/index.js}"  # what the Lambda handler will import
-SERVER_RUNTIME_FILE="${SERVER_RUNTIME_FILE:-server.js}"           # Lambda entry (e.g., wrapper that imports build/server)
+SERVER_RUNTIME_FILE="${SERVER_RUNTIME_FILE:-index.js}"           # Lambda entry (e.g., wrapper that imports build/server)
 
 # Cache headers for static assets
 CACHE_CONTROL_IMMUTABLE="public, max-age=31536000, immutable"
@@ -99,7 +99,7 @@ cp ./package.json ./package-lock.json "./dist_lambda/"
 cp "$SERVER_RUNTIME_FILE" "./dist_lambda/"  # this should require/import $SERVER_ENTRY_REL at runtime
 
 # Keep the same structure inside dist_lambda:
-# - dist_lambda/server.js
+# - dist_lambda/index.js
 # - dist_lambda/build/server/index.js
 # - (only server assets; client assets are served from S3)
 mkdir -p ./dist_lambda/build

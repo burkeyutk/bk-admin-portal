@@ -6,7 +6,7 @@ A bare bones Express.js API designed for AWS Lambda deployment using serverless-
 
 ```
 api/
-├── app.ts                    # Main Express application with Lambda handler
+├── index.ts                  # Main Express application with Lambda handler
 ├── routes/                   # Route modules
 │   ├── panelists.ts         # Panelist API routes
 │   ├── projects.ts          # Project API routes
@@ -128,7 +128,7 @@ provider:
 
 functions:
   api:
-    handler: dist/app.handler
+    handler: dist/index.handler
     events:
       - http:
           path: /{proxy+}
@@ -169,7 +169,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: dist/
-      Handler: app.handler
+      Handler: index.handler
       Events:
         Api:
           Type: Api
