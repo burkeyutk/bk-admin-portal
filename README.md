@@ -25,10 +25,9 @@ Your application will be available at `http://localhost:5173`.
 
 All project documentation is organized in the `docs/` directory:
 
-- **[Project Overview](docs/README.md)** - Complete project documentation
 - **[Deployment Guide](docs/DEPLOYMENT_QUICK_REFERENCE.md)** - Quick deployment reference and troubleshooting
-- **[Environment Variables](docs/ENVIRONMENT_VARIABLES.md)** - Environment configuration guide
 - **[API Documentation](docs/API_README.md)** - Express.js API endpoints and usage
+- **[AWS Roles and Credentials](docs/AWS_ROLES_AND_CREDENTIALS.md)** - AWS authentication and role management
 
 ## 🏗️ Project Structure
 
@@ -39,7 +38,7 @@ bk-admin-portal/
 ├── docs/                   # Project documentation
 ├── scripts/                # Deployment and utility scripts
 ├── cloudformation/         # AWS infrastructure templates
-└── .github/workflows/      # CI/CD pipeline
+└── server/                 # Server-side rendering setup
 ```
 
 ## 🚀 Deployment
@@ -69,7 +68,7 @@ For detailed deployment instructions, see [Deployment Guide](docs/DEPLOYMENT_QUI
 
 ## 🔧 Environment Configuration
 
-This project uses a **CloudFormation-only deployment strategy**. All deployment configuration comes from CloudFormation stack outputs. Local `.env` files are only used for development. See [Environment Variables Guide](docs/ENVIRONMENT_VARIABLES.md) for detailed configuration.
+This project uses a **CloudFormation-only deployment strategy**. All deployment configuration comes from CloudFormation stack outputs. Local `.env` files are only used for development. See [AWS Roles and Credentials Guide](docs/AWS_ROLES_AND_CREDENTIALS.md) for detailed configuration.
 
 ## 🛠️ Development
 
@@ -88,10 +87,8 @@ This project uses a **CloudFormation-only deployment strategy**. All deployment 
 ## 📞 Support
 
 - Check [Deployment Guide](docs/DEPLOYMENT_QUICK_REFERENCE.md) for troubleshooting
-- Review [Environment Variables Guide](docs/ENVIRONMENT_VARIABLES.md) for configuration
+- Review [AWS Roles and Credentials Guide](docs/AWS_ROLES_AND_CREDENTIALS.md) for configuration
 - Consult [API Documentation](docs/API_README.md) for endpoint details
 - Create GitHub issue for bugs or questions
 
 ---
-
-Built with ❤️ using React Router and Express.js.

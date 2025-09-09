@@ -13,8 +13,7 @@ api/
 │   ├── reports.ts           # Report API routes
 │   └── authentication.ts   # Authentication API routes
 ├── package.json             # API-specific dependencies
-├── tsconfig.json            # TypeScript configuration
-└── docs/API_README.md       # This file
+└── tsconfig.json            # TypeScript configuration
 ```
 
 ## Features
@@ -32,47 +31,47 @@ api/
 
 ### Core Endpoints
 - `GET /health` - Health check endpoint
-- `GET /api/status` - API status and version info
+- `GET /status` - API status and version info
 
 ### Panelists Management
-- `GET /api/panelists` - Get all panelists
-- `GET /api/panelists/:id` - Get panelist by ID
-- `POST /api/panelists` - Create new panelist
-- `PUT /api/panelists/:id` - Update panelist
-- `DELETE /api/panelists/:id` - Delete panelist
+- `GET /panelists` - Get all panelists
+- `GET /panelists/:id` - Get panelist by ID
+- `POST /panelists` - Create new panelist
+- `PUT /panelists/:id` - Update panelist
+- `DELETE /panelists/:id` - Delete panelist
 
 ### Projects Management
-- `GET /api/projects` - Get all projects
-- `GET /api/projects/:id` - Get project by ID
-- `POST /api/projects` - Create new project
-- `PUT /api/projects/:id` - Update project
-- `DELETE /api/projects/:id` - Delete project
-- `GET /api/projects/:id/panelists` - Get panelists for a project
+- `GET /projects` - Get all projects
+- `GET /projects/:id` - Get project by ID
+- `POST /projects` - Create new project
+- `PUT /projects/:id` - Update project
+- `DELETE /projects/:id` - Delete project
+- `GET /projects/:id/panelists` - Get panelists for a project
 
 ### Reports Management
-- `GET /api/reports` - Get all reports
-- `GET /api/reports/:id` - Get report by ID
-- `POST /api/reports` - Generate new report
-- `GET /api/reports/:id/download` - Download report
-- `GET /api/reports/:id/file` - Get report file
-- `DELETE /api/reports/:id` - Delete report
-- `GET /api/reports/project/:projectId` - Get reports for a project
+- `GET /reports` - Get all reports
+- `GET /reports/:id` - Get report by ID
+- `POST /reports` - Generate new report
+- `GET /reports/:id/download` - Download report
+- `GET /reports/:id/file` - Get report file
+- `DELETE /reports/:id` - Delete report
+- `GET /reports/project/:projectId` - Get reports for a project
 
 ### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/logout` - User logout
-- `GET /api/auth/me` - Get current user profile
-- `PUT /api/auth/profile` - Update user profile
-- `POST /api/auth/change-password` - Change password
-- `POST /api/auth/forgot-password` - Forgot password
-- `POST /api/auth/reset-password` - Reset password
+- `POST /auth/login` - User login
+- `POST /auth/register` - User registration
+- `POST /auth/logout` - User logout
+- `GET /auth/me` - Get current user profile
+- `PUT /auth/profile` - Update user profile
+- `POST /auth/change-password` - Change password
+- `POST /auth/forgot-password` - Forgot password
+- `POST /auth/reset-password` - Reset password
 
 ## Development
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.x
 - npm or yarn
 
 ### Setup

@@ -57,8 +57,7 @@ bk-admin-portal/
 │   ├── deploy_infrastructure.sh # Infrastructure deployment
 │   ├── deploy_frontend.sh   # Frontend deployment
 │   ├── deploy_api.sh        # API deployment
-├── .github/workflows/
-│   └── deploy.yml              # GitHub Actions workflow
+│   └── delete_stack.sh         # Stack cleanup script
 └── docs/DEPLOYMENT_QUICK_REFERENCE.md  # This file
 ```
 
@@ -105,6 +104,7 @@ API_URL=$(aws cloudformation describe-stacks \
   --output text)
 
 curl $API_URL/health
+curl $API_URL/status
 ```
 
 ### View Lambda Logs
