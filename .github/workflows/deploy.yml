@@ -26,11 +26,21 @@ on:
         required: false
         default: true
         type: boolean
-      deploy_api:
-        description: 'Deploy API'
+      cognito_domain_prefix:
+        description: 'Cognito domain prefix for hosted UI'
         required: false
-        default: true
-        type: boolean
+        default: ''
+        type: string
+      cognito_callback_url:
+        description: 'Cognito callback URL'
+        required: false
+        default: ''
+        type: string
+      cognito_logout_url:
+        description: 'Cognito logout URL'
+        required: false
+        default: ''
+        type: string
 
 env:
   AWS_REGION: us-east-1
@@ -93,6 +103,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Install dependencies
@@ -116,6 +127,9 @@ jobs:
         env:
           ENVIRONMENT: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'prod' || 'dev') }}
           AWS_PROFILE: default
+          COGNITO_DOMAIN_PREFIX: ${{ github.event.inputs.cognito_domain_prefix }}
+          COGNITO_CALLBACK_URL: ${{ github.event.inputs.cognito_callback_url }}
+          COGNITO_LOGOUT_URL: ${{ github.event.inputs.cognito_logout_url }}
 
       - name: Deploy Frontend
         if: ${{ github.event.inputs.deploy_frontend != 'false' }}

@@ -18,16 +18,35 @@ Parameters:
     Description: 'ACM Certificate ARN for HTTPS (required if DomainName is provided)'
     Default: ''
 
+  # Cognito Configuration
+  CognitoDomainPrefix:
+    Type: String
+    Description: 'Domain prefix for Cognito hosted UI (optional)'
+    Default: ''
+  
+  CognitoCallbackUrl:
+    Type: String
+    Description: 'Callback URL for Cognito authentication (optional)'
+    Default: ''
+  
+  CognitoLogoutUrl:
+    Type: String
+    Description: 'Logout URL for Cognito authentication (optional)'
+    Default: ''
+
 Conditions:
   HasDomain: !Not [!Equals [!Ref DomainName, '']]
   HasCertificate: !Not [!Equals [!Ref CertificateArn, '']]
+  HasCognitoDomain: !Not [!Equals [!Ref CognitoDomainPrefix, '']]
+  HasCognitoCallback: !Not [!Equals [!Ref CognitoCallbackUrl, '']]
+  HasCognitoLogout: !Not [!Equals [!Ref CognitoLogoutUrl, '']]
 
 Resources:
   # S3 Buckets
   StaticAssetsBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub '${Environment}-bk-admin-static-${AWS::AccountId}'
+      BucketName: !Sub 'bk-admin-static-${Environment}-${AWS::AccountId}'
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -49,7 +68,7 @@ Resources:
   LambdaCodeBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub '${Environment}-bk-lambda-code-${AWS::AccountId}'
+      BucketName: !Sub 'bk-admin-lambda-code-${Environment}-${AWS::AccountId}'
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -69,7 +88,7 @@ Resources:
   FrontendLambdaRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: !Sub '${Environment}-bk-admin-frontend-lambda-role'
+      RoleName: !Sub 'bk-admin-frontend-lambda-role-${Environment}'
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -93,7 +112,7 @@ Resources:
   ApiLambdaRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: !Sub '${Environment}-bk-admin-api-lambda-role'
+      RoleName: !Sub 'bk-admin-api-lambda-role-${Environment}'
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -115,11 +134,142 @@ Resources:
                   - logs:PutLogEvents
                 Resource: '*'
 
+  # Cognito User Pool
+  CognitoUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub 'bk-admin-users-${Environment}'
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: name
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: family_name
+          AttributeDataType: String
+          Required: false
+          Mutable: true
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+        UnusedAccountValidityDays: 7
+      UserPoolTags:
+        Environment: !Ref Environment
+        Application: bk-admin-portal
+
+  # Cognito User Pool Domain
+  CognitoUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Condition: HasCognitoDomain
+    Properties:
+      UserPoolId: !Ref CognitoUserPool
+      Domain: !Ref CognitoDomainPrefix
+
+  # Cognito User Pool Client
+  CognitoUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref CognitoUserPool
+      ClientName: !Sub 'bk-admin-client-${Environment}'
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_PASSWORD_AUTH
+      SupportedIdentityProviders:
+        - COGNITO
+      CallbackURLs:
+        - !If
+          - HasCognitoCallback
+          - !Ref CognitoCallbackUrl
+          - !Sub 'https://${CloudFrontDistribution.DomainName}/auth/callback'
+      LogoutURLs:
+        - !If
+          - HasCognitoLogout
+          - !Ref CognitoLogoutUrl
+          - !Sub 'https://${CloudFrontDistribution.DomainName}/auth/logout'
+      AllowedOAuthFlows:
+        - implicit
+        - code
+      AllowedOAuthScopes:
+        - email
+        - openid
+        - profile
+      AllowedOAuthFlowsUserPoolClient: true
+      RefreshTokenValidity: 30
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+
+  # Cognito Identity Pool
+  CognitoIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: !Sub 'bk-admin-identity-${Environment}'
+      AllowUnauthenticatedIdentities: false
+      CognitoIdentityProviders:
+        - ClientId: !Ref CognitoUserPoolClient
+          ProviderName: !GetAtt CognitoUserPool.ProviderName
+
+  # Cognito Identity Pool Role Attachment
+  CognitoIdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref CognitoIdentityPool
+      Roles:
+        authenticated: !GetAtt CognitoAuthenticatedRole.Arn
+
+  # IAM Role for Authenticated Users
+  CognitoAuthenticatedRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'bk-admin-cognito-authenticated-role-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'cognito-identity.amazonaws.com:aud': !Ref CognitoIdentityPool
+              'ForAnyValue:StringLike':
+                'cognito-identity.amazonaws.com:amr': authenticated
+      Policies:
+        - PolicyName: CognitoAuthenticatedPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cognito-identity:GetId
+                  - cognito-identity:GetCredentialsForIdentity
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: '*'
+
   # Lambda Functions
   FrontendLambdaFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: !Sub '${Environment}-bk-admin-frontend'
+      FunctionName: !Sub 'bk-admin-frontend-${Environment}'
       Runtime: nodejs20.x
       Handler: index.handler
       Role: !GetAtt FrontendLambdaRole.Arn
@@ -129,6 +279,10 @@ Resources:
         Variables:
           NODE_ENV: production
           STATIC_BUCKET: !Ref StaticAssetsBucket
+          COGNITO_USER_POOL_ID: !Ref CognitoUserPool
+          COGNITO_USER_POOL_CLIENT_ID: !Ref CognitoUserPoolClient
+          COGNITO_IDENTITY_POOL_ID: !Ref CognitoIdentityPool
+          COGNITO_REGION: !Ref AWS::Region
       Code:
         ZipFile: |
           exports.handler = async (event) => {
@@ -141,7 +295,7 @@ Resources:
   ApiLambdaFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: !Sub '${Environment}-bk-admin-api'
+      FunctionName: !Sub 'bk-admin-api-${Environment}'
       Runtime: nodejs20.x
       Handler: index.handler
       Role: !GetAtt ApiLambdaRole.Arn
@@ -150,6 +304,10 @@ Resources:
       Environment:
         Variables:
           NODE_ENV: production
+          COGNITO_USER_POOL_ID: !Ref CognitoUserPool
+          COGNITO_USER_POOL_CLIENT_ID: !Ref CognitoUserPoolClient
+          COGNITO_IDENTITY_POOL_ID: !Ref CognitoIdentityPool
+          COGNITO_REGION: !Ref AWS::Region
       Code:
         ZipFile: |
           exports.handler = async (event) => {
@@ -163,7 +321,7 @@ Resources:
   FrontendApiGateway:
     Type: AWS::ApiGateway::RestApi
     Properties:
-      Name: !Sub '${Environment}-bk-admin-frontend'
+      Name: !Sub 'bk-admin-frontend-${Environment}'
       Description: 'BK Admin Portal Frontend API Gateway (SSR)'
       EndpointConfiguration:
         Types: [REGIONAL]
@@ -214,7 +372,7 @@ Resources:
   BackendApiGateway:
     Type: AWS::ApiGateway::RestApi
     Properties:
-      Name: !Sub '${Environment}-bk-admin-backend'
+      Name: !Sub 'bk-admin-backend-${Environment}'
       Description: 'BK Admin Portal Backend API Gateway'
       EndpointConfiguration:
         Types: [REGIONAL]
@@ -304,7 +462,7 @@ Resources:
               HTTPSPort: 443
               OriginProtocolPolicy: https-only
         Enabled: true
-        Comment: !Sub '${Environment} BK Admin Portal Distribution'
+        Comment: !Sub 'BK Admin Portal Distribution - ${Environment}'
         DefaultCacheBehavior:
           TargetOriginId: FrontendApiGatewayOrigin
           ViewerProtocolPolicy: redirect-to-https
@@ -363,13 +521,13 @@ Resources:
             ResponsePagePath: /index.html
       Tags:
         - Key: Name
-          Value: !Sub '${Environment}-bk-admin-portal-distribution'
+          Value: !Sub 'bk-admin-portal-distribution-${Environment}'
 
   CloudFrontOriginAccessIdentity:
     Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
     Properties:
       CloudFrontOriginAccessIdentityConfig:
-        Comment: !Sub '${Environment} BK Admin Portal OAI'
+        Comment: !Sub 'BK Admin Portal OAI - ${Environment}'
 
   # S3 Bucket Policy for CloudFront
   StaticAssetsBucketPolicy:
@@ -396,62 +554,100 @@ Resources:
       SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}'
 
 Outputs:
+  # Cognito Outputs
+  CognitoUserPoolId:
+    Description: 'Cognito User Pool ID'
+    Value: !Ref CognitoUserPool
+    Export:
+      Name: !Sub 'bk-admin-CognitoUserPoolId-${Environment}'
+
+  CognitoUserPoolClientId:
+    Description: 'Cognito User Pool Client ID'
+    Value: !Ref CognitoUserPoolClient
+    Export:
+      Name: !Sub 'bk-admin-CognitoUserPoolClientId-${Environment}'
+
+  CognitoIdentityPoolId:
+    Description: 'Cognito Identity Pool ID'
+    Value: !Ref CognitoIdentityPool
+    Export:
+      Name: !Sub 'bk-admin-CognitoIdentityPoolId-${Environment}'
+
+  CognitoUserPoolDomain:
+    Description: 'Cognito User Pool Domain (if configured)'
+    Value: !If
+      - HasCognitoDomain
+      - !Sub '${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com'
+      - !Sub '${CognitoUserPool}.auth.${AWS::Region}.amazoncognito.com'
+    Export:
+      Name: !Sub 'bk-admin-CognitoUserPoolDomain-${Environment}'
+
+  CognitoHostedUIUrl:
+    Description: 'Cognito Hosted UI URL'
+    Value: !If
+      - HasCognitoDomain
+      - !Sub 'https://${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com/login?client_id=${CognitoUserPoolClient}&response_type=code&scope=email+openid+profile&redirect_uri=${CognitoCallbackUrl}'
+      - !Sub 'https://${CognitoUserPool}.auth.${AWS::Region}.amazoncognito.com/login?client_id=${CognitoUserPoolClient}&response_type=code&scope=email+openid+profile&redirect_uri=https://${CloudFrontDistribution.DomainName}/auth/callback'
+    Export:
+      Name: !Sub 'bk-admin-CognitoHostedUIUrl-${Environment}'
+
+  # Existing Outputs
   StaticAssetsBucketName:
     Description: 'S3 bucket for static assets'
     Value: !Ref StaticAssetsBucket
     Export:
-      Name: !Sub '${Environment}-StaticAssetsBucket'
+      Name: !Sub 'bk-admin-StaticAssetsBucket-${Environment}'
 
   LambdaCodeBucketName:
     Description: 'S3 bucket for Lambda code artifacts'
     Value: !Ref LambdaCodeBucket
     Export:
-      Name: !Sub '${Environment}-LambdaCodeBucket'
+      Name: !Sub 'bk-admin-LambdaCodeBucket-${Environment}'
 
   FrontendLambdaFunctionName:
     Description: 'Frontend Lambda function name'
     Value: !Ref FrontendLambdaFunction
     Export:
-      Name: !Sub '${Environment}-FrontendLambdaFunction'
+      Name: !Sub 'bk-admin-FrontendLambdaFunction-${Environment}'
 
   ApiLambdaFunctionName:
     Description: 'API Lambda function name'
     Value: !Ref ApiLambdaFunction
     Export:
-      Name: !Sub '${Environment}-ApiLambdaFunction'
+      Name: !Sub 'bk-admin-ApiLambdaFunction-${Environment}'
 
   FrontendApiGatewayUrl:
     Description: 'Frontend API Gateway URL'
     Value: !Sub 'https://${FrontendApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
     Export:
-      Name: !Sub '${Environment}-FrontendApiGatewayUrl'
+      Name: !Sub 'bk-admin-FrontendApiGatewayUrl-${Environment}'
 
   BackendApiGatewayUrl:
     Description: 'Backend API Gateway URL'
     Value: !Sub 'https://${BackendApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
     Export:
-      Name: !Sub '${Environment}-BackendApiGatewayUrl'
+      Name: !Sub 'bk-admin-BackendApiGatewayUrl-${Environment}'
 
   CloudFrontDistributionId:
     Description: 'CloudFront Distribution ID'
     Value: !Ref CloudFrontDistribution
     Export:
-      Name: !Sub '${Environment}-CloudFrontDistributionId'
+      Name: !Sub 'bk-admin-CloudFrontDistributionId-${Environment}'
 
   CloudFrontUrl:
     Description: 'CloudFront Distribution URL'
     Value: !Sub 'https://${CloudFrontDistribution.DomainName}'
     Export:
-      Name: !Sub '${Environment}-CloudFrontUrl'
+      Name: !Sub 'bk-admin-CloudFrontUrl-${Environment}'
 
   FrontendLambdaRoleArn:
     Description: 'Frontend Lambda IAM Role ARN'
     Value: !GetAtt FrontendLambdaRole.Arn
     Export:
-      Name: !Sub '${Environment}-FrontendLambdaRoleArn'
+      Name: !Sub 'bk-admin-FrontendLambdaRoleArn-${Environment}'
 
   ApiLambdaRoleArn:
     Description: 'API Lambda IAM Role ARN'
     Value: !GetAtt ApiLambdaRole.Arn
     Export:
-      Name: !Sub '${Environment}-ApiLambdaRoleArn'
+      Name: !Sub 'bk-admin-ApiLambdaRoleArn-${Environment}'

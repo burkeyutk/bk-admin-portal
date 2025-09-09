@@ -34,6 +34,11 @@ CAPABILITIES="CAPABILITY_NAMED_IAM"
 DOMAIN_NAME="${DOMAIN_NAME:-}"
 CERTIFICATE_ARN="${CERTIFICATE_ARN:-}"
 
+# Cognito parameters (optional)
+COGNITO_DOMAIN_PREFIX="${COGNITO_DOMAIN_PREFIX:-}"
+COGNITO_CALLBACK_URL="${COGNITO_CALLBACK_URL:-}"
+COGNITO_LOGOUT_URL="${COGNITO_LOGOUT_URL:-}"
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -77,7 +82,16 @@ check_prerequisites() {
     # Check AWS credentials
     if ! aws sts get-caller-identity --profile "$AWS_PROFILE" &> /dev/null; then
         log_error "AWS credentials not configured for profile '$AWS_PROFILE'. Please run 'aws configure'"
+        log_info "Note: If using temporary credentials, ensure AWS_SESSION_TOKEN is set"
         exit 1
+    fi
+    
+    # Log credential type for debugging
+    local caller_identity=$(aws sts get-caller-identity --profile "$AWS_PROFILE" --output json 2>/dev/null)
+    if echo "$caller_identity" | jq -e '.UserId | startswith("ASIA")' &> /dev/null; then
+        log_info "Using temporary credentials (session token detected)"
+    else
+        log_info "Using long-term credentials"
     fi
     
     log_success "Prerequisites check passed"
@@ -150,6 +164,18 @@ deploy_stack() {
     
     if [[ -n "$CERTIFICATE_ARN" ]]; then
         parameters="$parameters ParameterKey=CertificateArn,ParameterValue=$CERTIFICATE_ARN"
+    fi
+    
+    if [[ -n "$COGNITO_DOMAIN_PREFIX" ]]; then
+        parameters="$parameters ParameterKey=CognitoDomainPrefix,ParameterValue=$COGNITO_DOMAIN_PREFIX"
+    fi
+    
+    if [[ -n "$COGNITO_CALLBACK_URL" ]]; then
+        parameters="$parameters ParameterKey=CognitoCallbackUrl,ParameterValue=$COGNITO_CALLBACK_URL"
+    fi
+    
+    if [[ -n "$COGNITO_LOGOUT_URL" ]]; then
+        parameters="$parameters ParameterKey=CognitoLogoutUrl,ParameterValue=$COGNITO_LOGOUT_URL"
     fi
     
     if stack_exists; then

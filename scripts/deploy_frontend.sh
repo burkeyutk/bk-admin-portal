@@ -72,6 +72,21 @@ check_prerequisites() {
     need rsync
     need jq
     
+    # Check AWS credentials
+    if ! aws sts get-caller-identity --profile "$AWS_PROFILE" &> /dev/null; then
+        log_error "AWS credentials not configured for profile '$AWS_PROFILE'. Please run 'aws configure'"
+        log_info "Note: If using temporary credentials, ensure AWS_SESSION_TOKEN is set"
+        exit 1
+    fi
+    
+    # Log credential type for debugging
+    local caller_identity=$(aws sts get-caller-identity --profile "$AWS_PROFILE" --output json 2>/dev/null)
+    if echo "$caller_identity" | jq -e '.UserId | startswith("ASIA")' &> /dev/null; then
+        log_info "Using temporary credentials (session token detected)"
+    else
+        log_info "Using long-term credentials"
+    fi
+    
     # Check if stack exists
     if ! aws cloudformation describe-stacks --stack-name "$STACK_NAME" --profile "$AWS_PROFILE" --region "$AWS_REGION" &> /dev/null; then
         log_error "CloudFormation stack '$STACK_NAME' not found. Please deploy infrastructure first."

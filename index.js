@@ -12,6 +12,7 @@ const PORT = Number.parseInt(process.env.PORT || "3000");
 /**
  * Build the Express app (shared between dev & prod).
  * Returns a fully wired Express instance.
+ * @returns {Promise<import('express').Express>}
  */
 async function createApp() {
   const app = express();
@@ -76,13 +77,22 @@ if (DEVELOPMENT) {
  * Wraps the Express app with serverless-express.
  * Export is ignored locally but used by Lambda at runtime.
  */
+/** @type {Function | null} */
 let cachedHandler;
-/** @type {import('aws-lambda').APIGatewayProxyHandlerV2} */
+/**
+ * AWS Lambda handler function
+ * @param {Object} event - API Gateway event
+ * @param {Object} context - Lambda context
+ * @returns {Promise<Object>} API Gateway response
+ */
 export const handler = async (event, context) => {
   if (!cachedHandler) {
     const app = await appPromise;
     // Create the Lambda adapter once (warm starts reuse it)
     cachedHandler = serverlessExpress({ app });
+  }
+  if (!cachedHandler) {
+    throw new Error('Failed to create Lambda handler');
   }
   return cachedHandler(event, context);
 };

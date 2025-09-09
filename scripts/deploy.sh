@@ -27,6 +27,11 @@ DEPLOY_API="${DEPLOY_API:-true}"
 DOMAIN_NAME="${DOMAIN_NAME:-}"
 CERTIFICATE_ARN="${CERTIFICATE_ARN:-}"
 
+# Cognito parameters (optional)
+COGNITO_DOMAIN_PREFIX="${COGNITO_DOMAIN_PREFIX:-}"
+COGNITO_CALLBACK_URL="${COGNITO_CALLBACK_URL:-}"
+COGNITO_LOGOUT_URL="${COGNITO_LOGOUT_URL:-}"
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -71,6 +76,9 @@ OPTIONS:
     -r, --region REGION       AWS region [default: us-east-1]
     -d, --domain DOMAIN       Domain name for the application (optional)
     -c, --certificate ARN     ACM Certificate ARN for HTTPS (required if domain provided)
+    --cognito-domain PREFIX   Cognito domain prefix for hosted UI (optional)
+    --cognito-callback URL   Cognito callback URL (optional)
+    --cognito-logout URL     Cognito logout URL (optional)
     --infrastructure-only      Deploy only infrastructure
     --frontend-only           Deploy only frontend
     --api-only                Deploy only API
@@ -98,6 +106,9 @@ ENVIRONMENT VARIABLES:
     ENVIRONMENT               Environment name
     DOMAIN_NAME               Domain name
     CERTIFICATE_ARN           ACM Certificate ARN
+    COGNITO_DOMAIN_PREFIX     Cognito domain prefix
+    COGNITO_CALLBACK_URL      Cognito callback URL
+    COGNITO_LOGOUT_URL        Cognito logout URL
     DEPLOY_INFRASTRUCTURE     Deploy infrastructure (true/false)
     DEPLOY_FRONTEND           Deploy frontend (true/false)
     DEPLOY_API                Deploy API (true/false)
@@ -126,6 +137,18 @@ parse_arguments() {
                 ;;
             -c|--certificate)
                 CERTIFICATE_ARN="$2"
+                shift 2
+                ;;
+            --cognito-domain)
+                COGNITO_DOMAIN_PREFIX="$2"
+                shift 2
+                ;;
+            --cognito-callback)
+                COGNITO_CALLBACK_URL="$2"
+                shift 2
+                ;;
+            --cognito-logout)
+                COGNITO_LOGOUT_URL="$2"
                 shift 2
                 ;;
             --infrastructure-only)
@@ -238,7 +261,7 @@ deploy_infrastructure() {
     if [[ "$DEPLOY_INFRASTRUCTURE" == "true" ]]; then
         log_step "Deploying Infrastructure"
         
-        export AWS_REGION AWS_PROFILE ENVIRONMENT DOMAIN_NAME CERTIFICATE_ARN
+        export AWS_REGION AWS_PROFILE ENVIRONMENT DOMAIN_NAME CERTIFICATE_ARN COGNITO_DOMAIN_PREFIX COGNITO_CALLBACK_URL COGNITO_LOGOUT_URL
         bash "$SCRIPT_DIR/deploy_infrastructure.sh"
         
         log_success "Infrastructure deployment completed"

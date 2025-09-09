@@ -67,18 +67,19 @@ bk-admin-portal/
 ### CloudFormation Stack: `bk-admin-portal-{environment}`
 
 **S3 Buckets:**
-- `{env}-bk-admin-static-{account}` - Static assets
-- `{env}-bk-lambda-code-{account}` - Lambda code artifacts
+- `bk-admin-static-{env}-{account}` - Static assets
+- `bk-admin-lambda-code-{env}-{account}` - Lambda code artifacts
 
 **Lambda Functions:**
-- `{env}-bk-admin-frontend` - React Router SSR
-- `{env}-bk-admin-api` - Express.js API
+- `bk-admin-frontend-{env}` - React Router SSR
+- `bk-admin-api-{env}` - Express.js API
 
 **Other Resources:**
 - API Gateway REST API
 - CloudFront Distribution
 - IAM Roles and Policies
 - CloudWatch Log Groups
+- Cognito User Pool and Identity Pool
 
 ## 🔍 Useful Commands
 
