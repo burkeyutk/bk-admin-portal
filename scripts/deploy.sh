@@ -253,7 +253,7 @@ deploy_frontend() {
         log_step "Deploying Frontend"
         
         export AWS_REGION AWS_PROFILE ENVIRONMENT
-        bash "$SCRIPT_DIR/deploy_frontend_cf.sh"
+        bash "$SCRIPT_DIR/deploy_frontend.sh"
         
         log_success "Frontend deployment completed"
     else
@@ -267,7 +267,7 @@ deploy_api() {
         log_step "Deploying API"
         
         export AWS_REGION AWS_PROFILE ENVIRONMENT
-        bash "$SCRIPT_DIR/deploy_api_cf.sh"
+        bash "$SCRIPT_DIR/deploy_api.sh"
         
         log_success "API deployment completed"
     else

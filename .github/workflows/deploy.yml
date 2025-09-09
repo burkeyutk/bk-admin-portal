@@ -120,8 +120,8 @@ jobs:
       - name: Deploy Frontend
         if: ${{ github.event.inputs.deploy_frontend != 'false' }}
         run: |
-          chmod +x scripts/deploy_frontend_cf.sh
-          ./scripts/deploy_frontend_cf.sh
+          chmod +x scripts/deploy_frontend.sh
+          ./scripts/deploy_frontend.sh
         env:
           ENVIRONMENT: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'prod' || 'dev') }}
           AWS_PROFILE: default
@@ -129,8 +129,8 @@ jobs:
       - name: Deploy API
         if: ${{ github.event.inputs.deploy_api != 'false' }}
         run: |
-          chmod +x scripts/deploy_api_cf.sh
-          ./scripts/deploy_api_cf.sh
+          chmod +x scripts/deploy_api.sh
+          ./scripts/deploy_api.sh
         env:
           ENVIRONMENT: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/main' && 'prod' || 'dev') }}
           AWS_PROFILE: default

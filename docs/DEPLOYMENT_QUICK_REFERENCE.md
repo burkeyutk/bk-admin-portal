@@ -44,7 +44,7 @@ DOMAIN_NAME=admin.example.com CERTIFICATE_ARN=arn:aws:acm:... ./scripts/deploy.s
 | `DOMAIN_NAME` | Custom domain name (optional) | - |
 | `CERTIFICATE_ARN` | ACM certificate ARN (required if domain) | - |
 
-**Note:** This project uses a CloudFormation-only deployment strategy. All deployment configuration comes from CloudFormation stack outputs. Local `.env` files are only used for development.
+**Note:** This project uses a CloudFormation-only deployment strategy. All deployment configuration comes from CloudFormation stack outputs.
 
 ## 📁 File Structure
 
@@ -52,14 +52,11 @@ DOMAIN_NAME=admin.example.com CERTIFICATE_ARN=arn:aws:acm:... ./scripts/deploy.s
 bk-admin-portal/
 ├── cloudformation/
 │   ├── stack.yaml              # Main infrastructure template
-│   └── cicd-pipeline.yaml      # CI/CD pipeline template
 ├── scripts/
 │   ├── deploy.sh               # Main deployment orchestrator
 │   ├── deploy_infrastructure.sh # Infrastructure deployment
-│   ├── deploy_frontend_cf.sh   # Frontend deployment
-│   ├── deploy_api_cf.sh        # API deployment
-│   ├── load_env.sh             # Environment loader
-│   └── demo_cf_only.sh         # CloudFormation demo
+│   ├── deploy_frontend.sh   # Frontend deployment
+│   ├── deploy_api.sh        # API deployment
 ├── .github/workflows/
 │   └── deploy.yml              # GitHub Actions workflow
 └── docs/DEPLOYMENT_QUICK_REFERENCE.md  # This file
@@ -166,27 +163,8 @@ aws lambda get-function --function-name bk-admin-frontend
 aws s3 ls s3://dev-bk-admin-static-123456789012/
 ```
 
-## 💰 Cost Estimation
-
-**Monthly costs for moderate usage:**
-- Lambda: $5-20
-- S3: $1-5
-- CloudFront: $1-10
-- API Gateway: $3.50 per million requests
-- CloudWatch: $1-5
-
-**Total: ~$10-45/month**
-
-## 🔐 Security Notes
-
-- S3 buckets are private by default
-- CloudFront uses HTTPS
-- Lambda functions have minimal IAM permissions
-- API Gateway supports throttling and API keys
-
 ## 📞 Support
 
 - Check CloudWatch logs for errors
 - Review AWS CloudFormation console for stack events
 - Consult `docs/DEPLOYMENT_QUICK_REFERENCE.md` for detailed documentation
-- Create GitHub issue for bugs or questions
