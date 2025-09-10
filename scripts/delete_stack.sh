@@ -262,64 +262,77 @@ empty_s3_buckets() {
         --query "Stacks[0].Outputs[?OutputKey=='LambdaCodeBucketName'].OutputValue" \
         --output text 2>/dev/null || echo "")
     
-    # Empty static assets bucket
-    if [[ -n "$static_bucket" ]]; then
-        log_info "Emptying static assets bucket: $static_bucket"
-        if aws s3 ls "s3://$static_bucket" --profile "$AWS_PROFILE" &> /dev/null; then
-            # Remove all objects including versions and delete markers
-            aws s3api delete-objects \
-                --bucket "$static_bucket" \
-                --delete "$(aws s3api list-object-versions \
-                    --bucket "$static_bucket" \
-                    --profile "$AWS_PROFILE" \
-                    --query '{Objects: Versions[].{Key:Key,VersionId:VersionId}}')" \
-                --profile "$AWS_PROFILE" 2>/dev/null || true
+    # Function to safely empty a bucket with timeout protection
+    empty_bucket_safely() {
+        local bucket_name="$1"
+        local bucket_type="$2"
+        
+        log_info "Emptying $bucket_type bucket: $bucket_name"
+        
+        # Check if bucket exists and has content
+        if ! aws s3 ls "s3://$bucket_name" --profile "$AWS_PROFILE" &> /dev/null; then
+            log_info "$bucket_type bucket is already empty or doesn't exist"
+            return 0
+        fi
+        
+        # Use timeout to prevent hanging (5 minutes max)
+        if timeout 300 bash -c "
+            # First try simple recursive delete
+            log_info 'Attempting simple recursive delete...'
+            aws s3 rm 's3://$bucket_name' --recursive --profile '$AWS_PROFILE' 2>/dev/null
+            
+            # Check if bucket is empty
+            if ! aws s3 ls 's3://$bucket_name' --profile '$AWS_PROFILE' &> /dev/null; then
+                log_success '$bucket_type bucket emptied successfully'
+                exit 0
+            fi
+            
+            # If still has content, try removing versions
+            log_info 'Bucket still has content, removing versions...'
+            
+            # Remove all object versions
+            aws s3api list-object-versions --bucket '$bucket_name' --profile '$AWS_PROFILE' --query 'Versions[].{Key:Key,VersionId:VersionId}' --output json | \
+            jq -r '.[] | \"\(.Key) \(.VersionId)\"' | \
+            while read -r key version_id; do
+                if [[ -n \"\$key\" && -n \"\$version_id\" ]]; then
+                    aws s3api delete-object --bucket '$bucket_name' --key \"\$key\" --version-id \"\$version_id\" --profile '$AWS_PROFILE' 2>/dev/null || true
+                fi
+            done
             
             # Remove delete markers
-            aws s3api delete-objects \
-                --bucket "$static_bucket" \
-                --delete "$(aws s3api list-object-versions \
-                    --bucket "$static_bucket" \
-                    --profile "$AWS_PROFILE" \
-                    --query '{Objects: DeleteMarkers[].{Key:Key,VersionId:VersionId}}')" \
-                --profile "$AWS_PROFILE" 2>/dev/null || true
+            aws s3api list-object-versions --bucket '$bucket_name' --profile '$AWS_PROFILE' --query 'DeleteMarkers[].{Key:Key,VersionId:VersionId}' --output json | \
+            jq -r '.[] | \"\(.Key) \(.VersionId)\"' | \
+            while read -r key version_id; do
+                if [[ -n \"\$key\" && -n \"\$version_id\" ]]; then
+                    aws s3api delete-object --bucket '$bucket_name' --key \"\$key\" --version-id \"\$version_id\" --profile '$AWS_PROFILE' 2>/dev/null || true
+                fi
+            done
             
-            # Final cleanup with recursive delete
-            aws s3 rm "s3://$static_bucket" --recursive --profile "$AWS_PROFILE" || log_warning "Failed to empty static bucket"
-            log_success "Static assets bucket emptied"
+            # Final cleanup
+            aws s3 rm 's3://$bucket_name' --recursive --profile '$AWS_PROFILE' 2>/dev/null || true
+            
+            log_success '$bucket_type bucket emptied successfully'
+        "; then
+            log_success "$bucket_type bucket emptied successfully"
         else
-            log_info "Static assets bucket is already empty"
+            local exit_code=$?
+            if [[ $exit_code -eq 124 ]]; then
+                log_warning "$bucket_type bucket emptying timed out after 5 minutes"
+                log_warning "You may need to manually empty the bucket: $bucket_name"
+            else
+                log_warning "Failed to empty $bucket_type bucket: $bucket_name"
+            fi
         fi
+    }
+    
+    # Empty static assets bucket
+    if [[ -n "$static_bucket" ]]; then
+        empty_bucket_safely "$static_bucket" "static assets"
     fi
     
     # Empty lambda code bucket
     if [[ -n "$lambda_bucket" ]]; then
-        log_info "Emptying lambda code bucket: $lambda_bucket"
-        if aws s3 ls "s3://$lambda_bucket" --profile "$AWS_PROFILE" &> /dev/null; then
-            # Remove all objects including versions and delete markers
-            aws s3api delete-objects \
-                --bucket "$lambda_bucket" \
-                --delete "$(aws s3api list-object-versions \
-                    --bucket "$lambda_bucket" \
-                    --profile "$AWS_PROFILE" \
-                    --query '{Objects: Versions[].{Key:Key,VersionId:VersionId}}')" \
-                --profile "$AWS_PROFILE" 2>/dev/null || true
-            
-            # Remove delete markers
-            aws s3api delete-objects \
-                --bucket "$lambda_bucket" \
-                --delete "$(aws s3api list-object-versions \
-                    --bucket "$lambda_bucket" \
-                    --profile "$AWS_PROFILE" \
-                    --query '{Objects: DeleteMarkers[].{Key:Key,VersionId:VersionId}}')" \
-                --profile "$AWS_PROFILE" 2>/dev/null || true
-            
-            # Final cleanup with recursive delete
-            aws s3 rm "s3://$lambda_bucket" --recursive --profile "$AWS_PROFILE" || log_warning "Failed to empty lambda bucket"
-            log_success "Lambda code bucket emptied"
-        else
-            log_info "Lambda code bucket is already empty"
-        fi
+        empty_bucket_safely "$lambda_bucket" "lambda code"
     fi
 }
 
@@ -375,11 +388,6 @@ main() {
     check_deletion_status
     
     log_success "Stack deletion process completed!"
-    log_info ""
-    log_info "Next steps:"
-    log_info "1. Deploy the new stack with updated naming pattern"
-    log_info "2. Restore any backed up data if needed"
-    log_info "3. Update any external references to the old resource names"
 }
 
 # Run main function
