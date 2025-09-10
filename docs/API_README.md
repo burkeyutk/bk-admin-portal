@@ -117,7 +117,7 @@ npm install -g serverless
 
 2. Create a `serverless.yml` file in the api directory:
 ```yaml
-service: bk-admin-api
+service: bk-admin-portal-api
 
 provider:
   name: aws

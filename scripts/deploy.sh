@@ -18,6 +18,10 @@ echo "📁 Running from project root: $PROJECT_ROOT"
 # Set environment from command line or default
 ENVIRONMENT="${1:-dev}"
 
+# AWS configuration (can be set via environment variables or command line)
+AWS_PROFILE="${AWS_PROFILE:-default}"
+AWS_REGION="${AWS_REGION:-us-east-1}"
+
 # Deployment options (can be set via environment variables)
 DEPLOY_INFRASTRUCTURE="${DEPLOY_INFRASTRUCTURE:-true}"
 DEPLOY_FRONTEND="${DEPLOY_FRONTEND:-true}"

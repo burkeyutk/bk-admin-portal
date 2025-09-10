@@ -263,7 +263,7 @@ The CloudFormation stack creates the following IAM roles:
 FrontendLambdaRole:
   Type: AWS::IAM::Role
   Properties:
-    RoleName: !Sub '${Environment}-bk-admin-frontend-lambda-role'
+    RoleName: !Sub 'bk-admin-portal-frontend-lambda-role-${Environment}'
     AssumeRolePolicyDocument:
       Version: '2012-10-17'
       Statement:
@@ -278,7 +278,7 @@ FrontendLambdaRole:
 ApiLambdaRole:
   Type: AWS::IAM::Role
   Properties:
-    RoleName: !Sub '${Environment}-bk-admin-api-lambda-role'
+    RoleName: !Sub 'bk-admin-portal-api-lambda-role-${Environment}'
     AssumeRolePolicyDocument:
       Version: '2012-10-17'
       Statement:
@@ -405,21 +405,21 @@ The BK Admin Portal now includes comprehensive AWS Cognito support for user auth
 The CloudFormation stack creates the following Cognito resources:
 
 #### 1. **Cognito User Pool**
-- **Name**: `bk-admin-users-{environment}`
+- **Name**: `bk-admin-portal-users-{environment}`
 - **Username**: Email-based authentication
 - **Auto-verified**: Email verification required
 - **Password Policy**: Strong password requirements (8+ chars, uppercase, lowercase, numbers, symbols)
 - **Schema**: Email (required), Name (required), Family Name (optional)
 
 #### 2. **Cognito User Pool Client**
-- **Name**: `bk-admin-client-{environment}`
+- **Name**: `bk-admin-portal-client-{environment}`
 - **Auth Flows**: SRP, Refresh Token, User Password
 - **OAuth Scopes**: email, openid, profile
 - **OAuth Flows**: implicit, code
 - **Token Validity**: Access (1 hour), ID (1 hour), Refresh (30 days)
 
 #### 3. **Cognito Identity Pool**
-- **Name**: `bk-admin-identity-{environment}`
+- **Name**: `bk-admin-portal-identity-{environment}`
 - **Unauthenticated Access**: Disabled
 - **Provider**: Cognito User Pool
 
@@ -475,11 +475,11 @@ export COGNITO_LOGOUT_URL=https://myapp.com/auth/logout
 
 The CloudFormation stack provides the following Cognito-related outputs:
 
-- `CognitoUserPoolId`: User Pool ID (exported as `bk-admin-CognitoUserPoolId-{env}`)
-- `CognitoUserPoolClientId`: User Pool Client ID (exported as `bk-admin-CognitoUserPoolClientId-{env}`)
-- `CognitoIdentityPoolId`: Identity Pool ID (exported as `bk-admin-CognitoIdentityPoolId-{env}`)
-- `CognitoUserPoolDomain`: User Pool Domain URL (exported as `bk-admin-CognitoUserPoolDomain-{env}`)
-- `CognitoHostedUIUrl`: Complete hosted UI login URL (exported as `bk-admin-CognitoHostedUIUrl-{env}`)
+- `CognitoUserPoolId`: User Pool ID (exported as `bk-admin-portal-CognitoUserPoolId-{env}`)
+- `CognitoUserPoolClientId`: User Pool Client ID (exported as `bk-admin-portal-CognitoUserPoolClientId-{env}`)
+- `CognitoIdentityPoolId`: Identity Pool ID (exported as `bk-admin-portal-CognitoIdentityPoolId-{env}`)
+- `CognitoUserPoolDomain`: User Pool Domain URL (exported as `bk-admin-portal-CognitoUserPoolDomain-{env}`)
+- `CognitoHostedUIUrl`: Complete hosted UI login URL (exported as `bk-admin-portal-CognitoHostedUIUrl-{env}`)
 
 ### Accessing Cognito Information
 

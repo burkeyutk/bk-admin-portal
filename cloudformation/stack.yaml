@@ -46,7 +46,7 @@ Resources:
   StaticAssetsBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub 'bk-admin-static-${Environment}-${AWS::AccountId}'
+      BucketName: !Sub 'bk-admin-portal-static-${Environment}-${AWS::AccountId}'
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -68,7 +68,7 @@ Resources:
   LambdaCodeBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub 'bk-admin-lambda-code-${Environment}-${AWS::AccountId}'
+      BucketName: !Sub 'bk-admin-portal-lambda-code-${Environment}-${AWS::AccountId}'
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -88,7 +88,7 @@ Resources:
   FrontendLambdaRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: !Sub 'bk-admin-frontend-lambda-role-${Environment}'
+      RoleName: !Sub 'bk-admin-portal-frontend-lambda-role-${Environment}'
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -112,7 +112,7 @@ Resources:
   ApiLambdaRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: !Sub 'bk-admin-api-lambda-role-${Environment}'
+      RoleName: !Sub 'bk-admin-portal-api-lambda-role-${Environment}'
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -138,7 +138,7 @@ Resources:
   CognitoUserPool:
     Type: AWS::Cognito::UserPool
     Properties:
-      UserPoolName: !Sub 'bk-admin-users-${Environment}'
+      UserPoolName: !Sub 'bk-admin-portal-users-${Environment}'
       UsernameAttributes:
         - email
       AutoVerifiedAttributes:
@@ -183,7 +183,7 @@ Resources:
     Type: AWS::Cognito::UserPoolClient
     Properties:
       UserPoolId: !Ref CognitoUserPool
-      ClientName: !Sub 'bk-admin-client-${Environment}'
+      ClientName: !Sub 'bk-admin-portal-client-${Environment}'
       GenerateSecret: false
       ExplicitAuthFlows:
         - ALLOW_USER_SRP_AUTH
@@ -217,7 +217,7 @@ Resources:
   CognitoIdentityPool:
     Type: AWS::Cognito::IdentityPool
     Properties:
-      IdentityPoolName: !Sub 'bk-admin-identity-${Environment}'
+      IdentityPoolName: !Sub 'bk-admin-portal-identity-${Environment}'
       AllowUnauthenticatedIdentities: false
       CognitoIdentityProviders:
         - ClientId: !Ref CognitoUserPoolClient
@@ -235,7 +235,7 @@ Resources:
   CognitoAuthenticatedRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: !Sub 'bk-admin-cognito-authenticated-role-${Environment}'
+      RoleName: !Sub 'bk-admin-portal-cognito-authenticated-role-${Environment}'
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -269,7 +269,7 @@ Resources:
   FrontendLambdaFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: !Sub 'bk-admin-frontend-${Environment}'
+      FunctionName: !Sub 'bk-admin-portal-frontend-${Environment}'
       Runtime: nodejs20.x
       Handler: index.handler
       Role: !GetAtt FrontendLambdaRole.Arn
@@ -295,7 +295,7 @@ Resources:
   ApiLambdaFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: !Sub 'bk-admin-api-${Environment}'
+      FunctionName: !Sub 'bk-admin-portal-api-${Environment}'
       Runtime: nodejs20.x
       Handler: index.handler
       Role: !GetAtt ApiLambdaRole.Arn
@@ -321,7 +321,7 @@ Resources:
   FrontendApiGateway:
     Type: AWS::ApiGateway::RestApi
     Properties:
-      Name: !Sub 'bk-admin-frontend-${Environment}'
+      Name: !Sub 'bk-admin-portal-frontend-${Environment}'
       Description: 'BK Admin Portal Frontend API Gateway (SSR)'
       EndpointConfiguration:
         Types: [REGIONAL]
@@ -372,7 +372,7 @@ Resources:
   BackendApiGateway:
     Type: AWS::ApiGateway::RestApi
     Properties:
-      Name: !Sub 'bk-admin-backend-${Environment}'
+      Name: !Sub 'bk-admin-portal-backend-${Environment}'
       Description: 'BK Admin Portal Backend API Gateway'
       EndpointConfiguration:
         Types: [REGIONAL]
@@ -559,19 +559,19 @@ Outputs:
     Description: 'Cognito User Pool ID'
     Value: !Ref CognitoUserPool
     Export:
-      Name: !Sub 'bk-admin-CognitoUserPoolId-${Environment}'
+      Name: !Sub 'bk-admin-portal-CognitoUserPoolId-${Environment}'
 
   CognitoUserPoolClientId:
     Description: 'Cognito User Pool Client ID'
     Value: !Ref CognitoUserPoolClient
     Export:
-      Name: !Sub 'bk-admin-CognitoUserPoolClientId-${Environment}'
+      Name: !Sub 'bk-admin-portal-CognitoUserPoolClientId-${Environment}'
 
   CognitoIdentityPoolId:
     Description: 'Cognito Identity Pool ID'
     Value: !Ref CognitoIdentityPool
     Export:
-      Name: !Sub 'bk-admin-CognitoIdentityPoolId-${Environment}'
+      Name: !Sub 'bk-admin-portal-CognitoIdentityPoolId-${Environment}'
 
   CognitoUserPoolDomain:
     Description: 'Cognito User Pool Domain (if configured)'
@@ -580,7 +580,7 @@ Outputs:
       - !Sub '${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com'
       - !Sub '${CognitoUserPool}.auth.${AWS::Region}.amazoncognito.com'
     Export:
-      Name: !Sub 'bk-admin-CognitoUserPoolDomain-${Environment}'
+      Name: !Sub 'bk-admin-portal-CognitoUserPoolDomain-${Environment}'
 
   CognitoHostedUIUrl:
     Description: 'Cognito Hosted UI URL'
@@ -589,65 +589,65 @@ Outputs:
       - !Sub 'https://${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com/login?client_id=${CognitoUserPoolClient}&response_type=code&scope=email+openid+profile&redirect_uri=${CognitoCallbackUrl}'
       - !Sub 'https://${CognitoUserPool}.auth.${AWS::Region}.amazoncognito.com/login?client_id=${CognitoUserPoolClient}&response_type=code&scope=email+openid+profile&redirect_uri=https://${CloudFrontDistribution.DomainName}/auth/callback'
     Export:
-      Name: !Sub 'bk-admin-CognitoHostedUIUrl-${Environment}'
+      Name: !Sub 'bk-admin-portal-CognitoHostedUIUrl-${Environment}'
 
   # Existing Outputs
   StaticAssetsBucketName:
     Description: 'S3 bucket for static assets'
     Value: !Ref StaticAssetsBucket
     Export:
-      Name: !Sub 'bk-admin-StaticAssetsBucket-${Environment}'
+      Name: !Sub 'bk-admin-portal-StaticAssetsBucket-${Environment}'
 
   LambdaCodeBucketName:
     Description: 'S3 bucket for Lambda code artifacts'
     Value: !Ref LambdaCodeBucket
     Export:
-      Name: !Sub 'bk-admin-LambdaCodeBucket-${Environment}'
+      Name: !Sub 'bk-admin-portal-LambdaCodeBucket-${Environment}'
 
   FrontendLambdaFunctionName:
     Description: 'Frontend Lambda function name'
     Value: !Ref FrontendLambdaFunction
     Export:
-      Name: !Sub 'bk-admin-FrontendLambdaFunction-${Environment}'
+      Name: !Sub 'bk-admin-portal-FrontendLambdaFunction-${Environment}'
 
   ApiLambdaFunctionName:
     Description: 'API Lambda function name'
     Value: !Ref ApiLambdaFunction
     Export:
-      Name: !Sub 'bk-admin-ApiLambdaFunction-${Environment}'
+      Name: !Sub 'bk-admin-portal-ApiLambdaFunction-${Environment}'
 
   FrontendApiGatewayUrl:
     Description: 'Frontend API Gateway URL'
     Value: !Sub 'https://${FrontendApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
     Export:
-      Name: !Sub 'bk-admin-FrontendApiGatewayUrl-${Environment}'
+      Name: !Sub 'bk-admin-portal-FrontendApiGatewayUrl-${Environment}'
 
   BackendApiGatewayUrl:
     Description: 'Backend API Gateway URL'
     Value: !Sub 'https://${BackendApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
     Export:
-      Name: !Sub 'bk-admin-BackendApiGatewayUrl-${Environment}'
+      Name: !Sub 'bk-admin-portal-BackendApiGatewayUrl-${Environment}'
 
   CloudFrontDistributionId:
     Description: 'CloudFront Distribution ID'
     Value: !Ref CloudFrontDistribution
     Export:
-      Name: !Sub 'bk-admin-CloudFrontDistributionId-${Environment}'
+      Name: !Sub 'bk-admin-portal-CloudFrontDistributionId-${Environment}'
 
   CloudFrontUrl:
     Description: 'CloudFront Distribution URL'
     Value: !Sub 'https://${CloudFrontDistribution.DomainName}'
     Export:
-      Name: !Sub 'bk-admin-CloudFrontUrl-${Environment}'
+      Name: !Sub 'bk-admin-portal-CloudFrontUrl-${Environment}'
 
   FrontendLambdaRoleArn:
     Description: 'Frontend Lambda IAM Role ARN'
     Value: !GetAtt FrontendLambdaRole.Arn
     Export:
-      Name: !Sub 'bk-admin-FrontendLambdaRoleArn-${Environment}'
+      Name: !Sub 'bk-admin-portal-FrontendLambdaRoleArn-${Environment}'
 
   ApiLambdaRoleArn:
     Description: 'API Lambda IAM Role ARN'
     Value: !GetAtt ApiLambdaRole.Arn
     Export:
-      Name: !Sub 'bk-admin-ApiLambdaRoleArn-${Environment}'
+      Name: !Sub 'bk-admin-portal-ApiLambdaRoleArn-${Environment}'

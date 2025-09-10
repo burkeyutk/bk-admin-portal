@@ -66,12 +66,12 @@ bk-admin-portal/
 ### CloudFormation Stack: `bk-admin-portal-{environment}`
 
 **S3 Buckets:**
-- `bk-admin-static-{env}-{account}` - Static assets
-- `bk-admin-lambda-code-{env}-{account}` - Lambda code artifacts
+- `bk-admin-portal-static-{env}-{account}` - Static assets
+- `bk-admin-portal-lambda-code-{env}-{account}` - Lambda code artifacts
 
 **Lambda Functions:**
-- `bk-admin-frontend-{env}` - React Router SSR
-- `bk-admin-api-{env}` - Express.js API
+- `bk-admin-portal-frontend-{env}` - React Router SSR
+- `bk-admin-portal-api-{env}` - Express.js API
 
 **Other Resources:**
 - API Gateway REST API
@@ -109,8 +109,8 @@ curl $API_URL/status
 
 ### View Lambda Logs
 ```bash
-aws logs tail /aws/lambda/bk-admin-frontend --follow
-aws logs tail /aws/lambda/bk-admin-api --follow
+aws logs tail /aws/lambda/bk-admin-portal-frontend --follow
+aws logs tail /aws/lambda/bk-admin-portal-api --follow
 ```
 
 ### Invalidate CloudFront Cache
@@ -158,10 +158,10 @@ aws sts get-caller-identity
 aws cloudformation validate-template --template-body file://cloudformation/stack.yaml
 
 # Check Lambda function status
-aws lambda get-function --function-name bk-admin-frontend
+aws lambda get-function --function-name bk-admin-portal-frontend
 
 # List S3 bucket contents
-aws s3 ls s3://dev-bk-admin-static-123456789012/
+aws s3 ls s3://bk-admin-portal-static-dev-123456789012/
 ```
 
 ## 📞 Support

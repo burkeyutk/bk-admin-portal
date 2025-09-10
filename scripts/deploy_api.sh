@@ -273,11 +273,11 @@ main() {
     log_info ""
     log_info "Available endpoints:"
     log_info "  Health: $API_GATEWAY_URL/health"
-    log_info "  Status: $API_GATEWAY_URL/api/status"
-    log_info "  Panelists: $API_GATEWAY_URL/api/panelists"
-    log_info "  Projects: $API_GATEWAY_URL/api/projects"
-    log_info "  Reports: $API_GATEWAY_URL/api/reports"
-    log_info "  Auth: $API_GATEWAY_URL/api/auth"
+    log_info "  Status: $API_GATEWAY_URL/status"
+    log_info "  Panelists: $API_GATEWAY_URL/panelists"
+    log_info "  Projects: $API_GATEWAY_URL/projects"
+    log_info "  Reports: $API_GATEWAY_URL/reports"
+    log_info "  Auth: $API_GATEWAY_URL/auth"
 }
 
 # Run main function
